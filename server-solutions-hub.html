@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolutionHub — Data Server Error Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="main.css">
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="login-logo"><div class="logo-pulse"></div>Solution<span>Hub</span></div>
+    <div class="login-sub">// DATA SERVER ERROR KNOWLEDGE BASE</div>
+    <div class="login-error" id="login-error">⚠ Invalid credentials. Please try again.</div>
+    <label class="login-label">Username / Employee ID</label>
+    <input class="login-input" id="login-user" type="text" placeholder="e.g. jdoe or admin" autocomplete="username">
+    <label class="login-label">Password</label>
+    <input class="login-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <div class="login-row">
+      <label class="login-check"><input type="checkbox" id="remember-me"> Remember me</label>
+      <a class="login-forgot" onclick="showToastEarly('Password reset sent to your work email.')">Forgot password?</a>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-divider">or continue with</div>
+    <button class="login-sso-btn" onclick="doSSOLogin()"><span>🟣</span> Sign in with Microsoft Teams SSO</button>
+    <div class="login-hint">Demo credentials: <strong>admin / admin</strong> &nbsp;·&nbsp; <strong>jdoe / pass123</strong></div>
+  </div>
+</div>
+
+<!-- ═══ APP ════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo"><div class="logo-pulse"></div>Solution<span>Hub</span></div>
+    <div class="topbar-search">
+      <span class="s-ico">🔍</span>
+      <input type="text" placeholder="Search errors, racks, blades, tests…" oninput="filterSearch(this.value)">
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="showPage('news')" title="Network & News Feed">🔔
+        <div class="notif-badge" id="notif-badge">4</div>
+      </div>
+      <button class="btn-add" onclick="openAddModal()">＋ Log Solution</button>
+      <div class="user-menu-wrap">
+        <div class="user-avatar" id="user-av" onclick="toggleUserMenu()">JD</div>
+        <div class="user-dropdown" id="user-dd">
+          <div class="user-info">
+            <div class="user-name" id="dd-name">John Doe</div>
+            <div class="user-role" id="dd-role">Rack Engineer · MFG</div>
+            <div class="user-email" id="dd-email">jdoe@facility.local</div>
+          </div>
+          <button class="drop-item" onclick="closeMenu();showToast('Profile settings coming soon.','var(--accent)','ℹ')">👤 My Profile</button>
+          <button class="drop-item" onclick="closeMenu();showToast('Settings coming soon.','var(--accent)','ℹ')">⚙️ Settings</button>
+          <button class="drop-item" onclick="closeMenu();showPage('news')">📡 Network Status</button>
+          <button class="drop-item" onclick="closeMenu();showPage('solutions')">📋 All Solutions</button>
+          <div class="drop-divider"></div>
+          <button class="drop-item logout" onclick="doLogout()">⏏ Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-label">Navigation</div>
+      <button class="sb-nav-btn active" id="nav-dashboard" onclick="showPage('dashboard')"><span class="ico">📊</span>Dashboard</button>
+      <button class="sb-nav-btn" id="nav-news" onclick="showPage('news')"><span class="ico">📡</span>Network & News<span class="sb-count" id="news-cnt">4</span></button>
+      <button class="sb-nav-btn" id="nav-solutions" onclick="showPage('solutions')"><span class="ico">📋</span>All Solutions<span class="sb-count" id="sol-cnt">4</span></button>
+      <div class="sb-divider"></div>
+      <div class="sb-label">Testing Areas</div>
+
+      <button class="sb-nav-btn" onclick="toggleArea('pot')"><div class="area-dot c-info"></div>POT<span class="sb-count">3</span><span class="chev" id="ca-pot">›</span></button>
+      <div class="rack-children" id="area-pot">
+        <button class="rack-btn" onclick="toggleRack('pot1502')"><span class="chev" id="cr-pot1502">›</span>RK-1502</button>
+        <div class="rack-children" id="rack-pot1502">
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>3U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-warn"></div>12U · Blade-B</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+        <button class="rack-btn" onclick="toggleRack('pot1503')"><span class="chev" id="cr-pot1503">›</span>RK-1503</button>
+        <div class="rack-children" id="rack-pot1503">
+          <button class="blade-btn"><div class="blade-dot c-fail"></div>6U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+        <button class="rack-btn" onclick="toggleRack('pot1504')"><span class="chev" id="cr-pot1504">›</span>RK-1504</button>
+        <div class="rack-children" id="rack-pot1504">
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>9U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+      </div>
+
+      <button class="sb-nav-btn" onclick="toggleArea('mfg')"><div class="area-dot c-teal"></div>MFG<span class="sb-count">2</span><span class="chev" id="ca-mfg">›</span></button>
+      <div class="rack-children" id="area-mfg">
+        <button class="rack-btn" onclick="toggleRack('mfg1506')"><span class="chev" id="cr-mfg1506">›</span>RK-1506</button>
+        <div class="rack-children" id="rack-mfg1506">
+          <button class="blade-btn"><div class="blade-dot c-fail"></div>9U · Blade-A ⚠</button>
+          <button class="blade-btn"><div class="blade-dot c-warn"></div>29U · Blade-B</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>37U · Blade-C</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+        <button class="rack-btn" onclick="toggleRack('mfg1507')"><span class="chev" id="cr-mfg1507">›</span>RK-1507</button>
+        <div class="rack-children" id="rack-mfg1507">
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>12U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+      </div>
+
+      <button class="sb-nav-btn" onclick="toggleArea('mdaas')"><div class="area-dot c-mag"></div>MDaaS<span class="sb-count">2</span><span class="chev" id="ca-mdaas">›</span></button>
+      <div class="rack-children" id="area-mdaas">
+        <button class="rack-btn" onclick="toggleRack('mdaas1515')"><span class="chev" id="cr-mdaas1515">›</span>RK-1515</button>
+        <div class="rack-children" id="rack-mdaas1515">
+          <button class="blade-btn"><div class="blade-dot c-fail"></div>6U · Blade-A ⚠</button>
+          <button class="blade-btn"><div class="blade-dot c-fail"></div>11U · Blade-B ⚠</button>
+          <button class="blade-btn"><div class="blade-dot c-warn"></div>35U · Blade-C</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+        <button class="rack-btn" onclick="toggleRack('mdaas1516')"><span class="chev" id="cr-mdaas1516">›</span>RK-1516</button>
+        <div class="rack-children" id="rack-mdaas1516">
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>5U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+      </div>
+
+      <button class="sb-nav-btn" onclick="toggleArea('bsl')"><div class="area-dot c-orange"></div>BSL<span class="sb-count">2</span><span class="chev" id="ca-bsl">›</span></button>
+      <div class="rack-children" id="area-bsl">
+        <button class="rack-btn" onclick="toggleRack('bsl1520')"><span class="chev" id="cr-bsl1520">›</span>RK-1520</button>
+        <div class="rack-children" id="rack-bsl1520">
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>10U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+        <button class="rack-btn" onclick="toggleRack('bsl1521')"><span class="chev" id="cr-bsl1521">›</span>RK-1521</button>
+        <div class="rack-children" id="rack-bsl1521">
+          <button class="blade-btn"><div class="blade-dot c-warn"></div>7U · Blade-A</button>
+          <button class="blade-btn"><div class="blade-dot c-pass"></div>Rack Mgr</button>
+        </div>
+      </div>
+
+      <div class="sb-divider"></div>
+      <button class="sb-nav-btn" onclick="openAddModal()"><span class="ico">＋</span>Log New Solution</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <!-- TICKER -->
+      <div class="ticker-bar">
+        <div class="ticker-label">⚠ LIVE</div>
+        <div class="ticker-track-wrap"><div class="ticker-track" id="ticker"></div></div>
+      </div>
+      <div class="content">
+
+        <!-- ── DASHBOARD ── -->
+        <div id="pg-dashboard">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:var(--fh);font-size:20px;font-weight:700;margin-bottom:3px;">Good morning, <span id="greeting" style="color:var(--accent)">Engineer</span> 👋</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--fm);">Wednesday, May 13, 2026 · All Testing Areas Overview</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-lbl">Total Tests</div><div class="stat-val sv-info">18,240</div><div class="stat-sub">across all blades</div></div>
+            <div class="stat-card"><div class="stat-lbl">Passing</div><div class="stat-val sv-pass">15,803</div><div class="stat-sub">86.6% pass rate</div></div>
+            <div class="stat-card"><div class="stat-lbl">Failed</div><div class="stat-val sv-fail">1,247</div><div class="stat-sub">↑ 43 since yesterday</div></div>
+            <div class="stat-card"><div class="stat-lbl">Timeout</div><div class="stat-val sv-to">892</div><div class="stat-sub">↓ 12 since yesterday</div></div>
+            <div class="stat-card"><div class="stat-lbl">Solutions Logged</div><div class="stat-val sv-warn" id="sol-stat">4</div><div class="stat-sub">2 this week</div></div>
+          </div>
+          <div class="sec-hdr">
+            <div class="sec-title">Active Racks <span class="sec-badge">9 racks</span></div>
+            <div class="filter-row">
+              <button class="fbtn active" onclick="setRackFilter(this,'all')">All</button>
+              <button class="fbtn" onclick="setRackFilter(this,'POT')">POT</button>
+              <button class="fbtn" onclick="setRackFilter(this,'MFG')">MFG</button>
+              <button class="fbtn" onclick="setRackFilter(this,'MDaaS')">MDaaS</button>
+              <button class="fbtn" onclick="setRackFilter(this,'BSL')">BSL</button>
+            </div>
+          </div>
+          <div class="racks-grid" id="racks-grid"></div>
+          <div class="sec-hdr">
+            <div class="sec-title">Recent Solutions <span class="sec-badge" id="sol-badge-lbl">4 total</span></div>
+            <div class="filter-row">
+              <button class="fbtn active" onclick="setSolFilter(this,'all')">All</button>
+              <button class="fbtn" onclick="setSolFilter(this,'critical')">Critical</button>
+              <button class="fbtn" onclick="setSolFilter(this,'resolved')">Resolved</button>
+              <button class="fbtn" onclick="setSolFilter(this,'pending')">Pending</button>
+            </div>
+          </div>
+          <div class="solutions-list" id="sol-list"></div>
+        </div>
+
+        <!-- ── NEWS ── -->
+        <div id="pg-news" style="display:none;">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:var(--fh);font-size:20px;font-weight:700;margin-bottom:3px;">Network & News Feed <span style="font-size:13px;color:var(--text3);font-family:var(--fm);font-weight:400;">// live updates</span></div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--fm);">Outages, new solutions, maintenance windows, and system announcements</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <div class="filter-row">
+              <button class="fbtn active" onclick="setNewsFilter(this,'all')">All</button>
+              <button class="fbtn" onclick="setNewsFilter(this,'outage')">🔴 Outages</button>
+              <button class="fbtn" onclick="setNewsFilter(this,'new-sol')">🟢 New Solutions</button>
+              <button class="fbtn" onclick="setNewsFilter(this,'degraded')">🟡 Degraded</button>
+              <button class="fbtn" onclick="setNewsFilter(this,'maintenance')">🔵 Maintenance</button>
+              <button class="fbtn" onclick="setNewsFilter(this,'resolved')">✅ Resolved</button>
+            </div>
+            <button class="btn-add" onclick="openNewsModal()" style="font-size:12px;padding:6px 13px;">＋ Post Update</button>
+          </div>
+          <div class="news-grid">
+            <div class="news-feed" id="news-feed"></div>
+            <div>
+              <div class="nsw" style="margin-bottom:14px;">
+                <div class="nsw-title">📡 Network Status</div>
+                <div class="nsw-row"><span class="nsw-svc">POT Lab Network</span><span class="nsw-badge nsw-ok">Operational</span></div>
+                <div class="nsw-row"><span class="nsw-svc">MFG Test Fabric</span><span class="nsw-badge nsw-warn">Degraded</span></div>
+                <div class="nsw-row"><span class="nsw-svc">MDaaS Backend</span><span class="nsw-badge nsw-down">Outage</span></div>
+                <div class="nsw-row"><span class="nsw-svc">BSL Switch Stack</span><span class="nsw-badge nsw-ok">Operational</span></div>
+                <div class="nsw-row"><span class="nsw-svc">SolutionHub DB</span><span class="nsw-badge nsw-ok">Operational</span></div>
+                <div class="nsw-row"><span class="nsw-svc">Teams Sync Bridge</span><span class="nsw-badge nsw-maint">Maintenance</span></div>
+                <div class="nsw-div"></div>
+                <div class="nsw-lbl">30-Day Uptime</div>
+                <div class="uptime-bar-row" id="uptime-bars"></div>
+                <div class="uptime-pct">97.3%</div>
+                <div class="uptime-sub">Last incident: 2h 14m ago</div>
+              </div>
+              <div class="nsw">
+                <div class="nsw-title">⚡ Recent Activity</div>
+                <div class="activity-list" id="activity-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ALL SOLUTIONS ── -->
+        <div id="pg-solutions" style="display:none;">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:var(--fh);font-size:20px;font-weight:700;margin-bottom:3px;">All Solutions</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--fm);">Complete knowledge base of logged error solutions from TEAMS chat</div>
+          </div>
+          <div class="solutions-list" id="sol-list-all"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Log Solution ═══════════════════════════ -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-ttl">📋 Log New Solution</div><button class="modal-close" onclick="closeModal('add-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="f-row2">
+        <div><label class="f-lbl">Testing Area</label>
+          <select class="f-ctrl" id="m-area"><option value="">Select…</option><option>POT</option><option>MFG</option><option>MDaaS</option><option>BSL</option></select></div>
+        <div><label class="f-lbl">Rack ID</label>
+          <select class="f-ctrl" id="m-rack"><option value="">Select…</option><option>RK-1502</option><option>RK-1503</option><option>RK-1504</option><option>RK-1506</option><option>RK-1507</option><option>RK-1515</option><option>RK-1516</option><option>RK-1520</option><option>RK-1521</option></select></div>
+      </div>
+      <div class="f-row2">
+        <div><label class="f-lbl">Component</label>
+          <select class="f-ctrl" id="m-comp"><option value="">Select…</option><option>Blade</option><option>Rack Manager</option><option>Rack Switch</option><option>PDU</option></select></div>
+        <div><label class="f-lbl">Slot / Unit</label>
+          <input class="f-ctrl" id="m-slot" type="text" placeholder="e.g. 9U, 29U, Rack Mgr"></div>
+      </div>
+      <div class="f-row"><label class="f-lbl">Test Name / ID</label>
+        <input class="f-ctrl" id="m-test" type="text" placeholder="e.g. MSF-119648 · NIC_LINK_SPEED_TEST"></div>
+      <div class="f-row"><label class="f-lbl">Error / Symptom</label>
+        <textarea class="f-ctrl" id="m-error" placeholder="Paste the error message from the test log…"></textarea></div>
+      <div class="f-row"><label class="f-lbl">Solution from TEAMS Chat</label>
+        <div class="paste-zone" onclick="document.getElementById('m-solution').focus()">
+          <div class="pz-ico">💬</div><div class="pz-txt">Click to paste TEAMS chat message here</div></div>
+        <textarea class="f-ctrl" id="m-solution" placeholder="Step-by-step fix or workaround…" style="min-height:100px;"></textarea></div>
+      <div class="f-row2">
+        <div><label class="f-lbl">TEAMS Thread Link</label>
+          <input class="f-ctrl" id="m-link" type="text" placeholder="https://teams.microsoft.com/…"></div>
+        <div><label class="f-lbl">Resolved By</label>
+          <input class="f-ctrl" id="m-author" type="text" placeholder="Name or employee ID"></div>
+      </div>
+      <div class="f-row"><label class="f-lbl">Severity</label>
+        <div class="sev-row">
+          <button class="sev-opt" onclick="setSev(this,'crit')">🔴 Critical</button>
+          <button class="sev-opt sel-warn" id="sev-def" onclick="setSev(this,'warn')">🟡 Warning</button>
+          <button class="sev-opt" onclick="setSev(this,'info')">🔵 Info</button>
+          <button class="sev-opt" onclick="setSev(this,'ok')">🟢 Resolved</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-cancel" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn-submit" onclick="submitSolution()">Save Solution</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Post News ══════════════════════════════ -->
+<div class="modal-overlay" id="news-modal">
+  <div class="modal sm">
+    <div class="modal-hdr"><div class="modal-ttl">📡 Post Network Update</div><button class="modal-close" onclick="closeModal('news-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="f-row2">
+        <div><label class="f-lbl">Event Type</label>
+          <select class="f-ctrl" id="n-type">
+            <option value="outage">🔴 Network Outage</option>
+            <option value="degraded">🟡 Degraded Performance</option>
+            <option value="new-sol">🟢 New Solution Added</option>
+            <option value="maintenance">🔵 Scheduled Maintenance</option>
+            <option value="resolved">✅ Issue Resolved</option>
+          </select></div>
+        <div><label class="f-lbl">Affected Area</label>
+          <select class="f-ctrl" id="n-area">
+            <option>All Areas</option><option>POT</option><option>MFG</option><option>MDaaS</option><option>BSL</option><option>Core Network</option><option>SolutionHub</option>
+          </select></div>
+      </div>
+      <div class="f-row"><label class="f-lbl">Headline</label>
+        <input class="f-ctrl" id="n-title" type="text" placeholder="e.g. MDaaS backend API unreachable from MFG test nodes"></div>
+      <div class="f-row"><label class="f-lbl">Details</label>
+        <textarea class="f-ctrl" id="n-desc" placeholder="Describe the issue, impact, and any known workarounds…" style="min-height:90px;"></textarea></div>
+      <div class="f-row"><label class="f-lbl">Reported By</label>
+        <input class="f-ctrl" id="n-reporter" type="text" placeholder="Your name or employee ID"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-cancel" onclick="closeModal('news-modal')">Cancel</button>
+      <button class="btn-submit" onclick="submitNews()">Post Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-ico" id="toast-ico">✓</span><span id="toast-msg">Done!</span></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+let currentUser = null;
+let selectedSev = 'warn';
+let rackFilter = 'all';
+
+const USERS = {
+  'admin': {pass:'admin', name:'Admin User', initials:'AU', email:'admin@facility.local', role:'System Admin · All Areas'},
+  'jdoe':  {pass:'pass123', name:'John Doe', initials:'JD', email:'jdoe@facility.local', role:'Rack Engineer · MFG'},
+  'msmith':{pass:'pass123', name:'Maria Smith', initials:'MS', email:'msmith@facility.local', role:'Test Lead · POT'},
+  'demo':  {pass:'demo', name:'Demo User', initials:'DU', email:'demo@facility.local', role:'Read-Only Viewer'},
+};
+
+const RACKS = [
+  {id:'RK-1502',serial:'R12406103000709C',area:'POT',slots:'37/53',warn:true,
+   blades:[{u:'3U',pass:296,total:296},{u:'12U',pass:210,total:296,warn:true},{u:'28U',pass:295,total:295},{u:'Mgr',pass:14,total:15}]},
+  {id:'RK-1503',serial:'R12406103000710C',area:'POT',slots:'44/53',warn:false,
+   blades:[{u:'6U',pass:12,total:296,fail:true},{u:'18U',pass:290,total:295},{u:'Mgr',pass:15,total:15}]},
+  {id:'RK-1504',serial:'R12406103000711C',area:'POT',slots:'51/53',warn:false,
+   blades:[{u:'9U',pass:296,total:296},{u:'Mgr',pass:14,total:15}]},
+  {id:'RK-1506',serial:'R00746172000509C',area:'MFG',slots:'28/47',warn:true,
+   blades:[{u:'9U',pass:53,total:239,fail:true},{u:'29U',pass:114,total:239,fail:true},{u:'37U',pass:239,total:239},{u:'Mgr',pass:14,total:20}]},
+  {id:'RK-1507',serial:'R00746172000510C',area:'MFG',slots:'46/47',warn:false,
+   blades:[{u:'12U',pass:238,total:238},{u:'Mgr',pass:15,total:15}]},
+  {id:'RK-1515',serial:'R12406196005409C',area:'MDaaS',slots:'41/56',warn:false,
+   blades:[{u:'6U',pass:289,total:295,fail:true},{u:'11U',pass:85,total:295,fail:true},{u:'35U',pass:289,total:295,warn:true},{u:'Mgr',pass:14,total:15}]},
+  {id:'RK-1516',serial:'R12406196005410C',area:'MDaaS',slots:'55/56',warn:false,
+   blades:[{u:'5U',pass:295,total:295},{u:'Mgr',pass:15,total:15}]},
+  {id:'RK-1520',serial:'R00746190001201C',area:'BSL',slots:'52/53',warn:false,
+   blades:[{u:'10U',pass:296,total:296},{u:'Mgr',pass:15,total:15}]},
+  {id:'RK-1521',serial:'R00746190001202C',area:'BSL',slots:'47/53',warn:true,
+   blades:[{u:'7U',pass:230,total:295,warn:true},{u:'Mgr',pass:15,total:15}]},
+];
+
+const SOLUTIONS = [
+  {id:1,title:'NIC Link Speed Mismatch — BIOS PCIe Gen Lock',area:'MFG',rack:'RK-1506',blade:'9U',test:'NIC_LINK_SPEED_TEST',sev:'critical',status:'resolved',
+   error:'FAIL: Expected PCIe Gen4 x16, detected Gen3 x8. NIC throughput 48% below threshold. MSF-119648.',
+   fix:'1. Enter BIOS → Advanced → PCIe Settings → Force Gen4\n2. Disable ASPM (L0s/L1)\n3. Cold reboot (power cycle, not warm reset)\n4. Re-run NIC_LINK_SPEED_TEST — should pass.\nNote: If still failing, reseat NIC in slot 2 and repeat.',
+   link:'#',author:'M. Smith',date:'2026-05-12',likes:7},
+  {id:2,title:'Memory Training Timeout — DIMM Slot B2 Loose Contact',area:'MDaaS',rack:'RK-1515',blade:'11U',test:'MEM_TRAINING_STABILITY',sev:'critical',status:'resolved',
+   error:'TIMEOUT: Memory training did not complete within 180s. DIMM B2 reported CRC errors during POST. MSF-119772.',
+   fix:'1. Power down blade completely\n2. Reseat DIMM in slot B2 (clean with IPA swab if oxidized)\n3. If reseating fails: swap with known-good DIMM from spare pool (Part# HMA81GR7DJR8N)\n4. Power up and verify via: ipmitool sdr elist | grep MEM',
+   link:'#',author:'T. Garcia',date:'2026-05-11',likes:12},
+  {id:3,title:'BMC Firmware Out of Sync — iDRAC Auth Loop',area:'POT',rack:'RK-1502',blade:'12U',test:'BMC_FIRMWARE_VERSION',sev:'warning',status:'pending',
+   error:'WARN: BMC firmware v2.14.1 detected, expected v2.17.3+. iDRAC session failing after 2nd auth attempt.',
+   fix:'Interim workaround — update via host OS:\n  racadm firmware update -f BMC_2.17.3.bin\n\nFull validated procedure pending T. Garcia review.',
+   link:'#',author:'A. Johnson',date:'2026-05-10',likes:3},
+  {id:4,title:'Switch Fabric Packet Loss > 0.1% — SFP Dirty',area:'BSL',rack:'RK-1521',blade:'7U',test:'FABRIC_PACKET_LOSS',sev:'warning',status:'resolved',
+   error:'WARN: Fabric packet loss 0.38% on port Eth1/47. Threshold is 0.1%. Intermittent CRC errors.',
+   fix:'1. Identify port: show interface ethernet 1/47 transceiver details\n2. Remove SFP — clean with fiber optic cleaning pen\n3. Reinsert — loss should drop to <0.01%\n4. If still failing: swap SFP (Part# SFP-H10GB-CU3M)',
+   link:'#',author:'J. Doe',date:'2026-05-09',likes:5},
+];
+
+const NEWS = [
+  {id:1,type:'outage',area:'MDaaS',title:'MDaaS Backend API unreachable from MFG test nodes',
+   desc:'Core MDaaS API endpoint (10.44.2.15:8443) is not responding. MFG blades running BING_BALANCED tests are timing out at the MDaaS handshake. ETA for resolution: 2–3 hours. Engineering team is rerouting traffic through backup API gateway.',
+   reporter:'Network Ops',time:'14 min ago',status:'Investigating'},
+  {id:2,type:'new-sol',area:'MFG',title:'New solution logged: NIC PCIe Gen Lock fix for RK-1506',
+   desc:'M. Smith added a verified solution for the NIC_LINK_SPEED_TEST failures affecting 9U blades in MFG. Fix involves BIOS PCIe Gen4 enforcement and cold reboot. 7 engineers have confirmed this works.',
+   reporter:'M. Smith',time:'1h 22m ago',status:'Verified'},
+  {id:3,type:'maintenance',area:'All Areas',title:'SolutionHub database maintenance — read-only window tonight',
+   desc:'Scheduled DB maintenance window tonight from 02:00–04:00 local time. SolutionHub will be in read-only mode. You can still browse solutions but cannot submit new entries. Teams Sync Bridge will also be offline during this window.',
+   reporter:'IT Ops',time:'3h 10m ago',status:'Scheduled'},
+  {id:4,type:'degraded',area:'MFG',title:'MFG Test Fabric elevated latency — switch port flap',
+   desc:'Port Eth2/24 on MFG-Core-SW-02 experienced intermittent flapping between 09:45 and 10:20. Test latency spiked to 380ms. Port has been stabilized. Monitoring in place — no action needed from test engineers.',
+   reporter:'J. Patel',time:'4h 55m ago',status:'Monitoring'},
+  {id:5,type:'resolved',area:'POT',title:'POT lab DNS resolution restored — was affecting test node registration',
+   desc:'DNS failure on 10.32.0.1 caused ~15% of POT test nodes to fail initial registration checks. Root cause: misconfigured zone transfer after Tuesday patch cycle. Rolled back zone config — all nodes now registering correctly.',
+   reporter:'SysOps',time:'Yesterday',status:'Resolved'},
+  {id:6,type:'new-sol',area:'MDaaS',title:'DIMM B2 reseat procedure confirmed by 3 engineers independently',
+   desc:'T. Garcia\'s solution for the MEM_TRAINING_STABILITY timeout on RK-1515 has been verified. Added to the knowledge base under MDaaS / RK-1515 / 11U. Part# HMA81GR7DJR8N confirmed as replacement.',
+   reporter:'T. Garcia',time:'Yesterday',status:'Verified'},
+];
+
+const ACTIVITY = [
+  {dot:'c-info',text:'<strong>Network Ops</strong> posted MDaaS outage alert',time:'14m ago'},
+  {dot:'c-teal',text:'<strong>M. Smith</strong> logged solution for RK-1506 · 9U NIC failure',time:'1h ago'},
+  {dot:'c-pass',text:'<strong>J. Doe</strong> marked BSL RK-1521 SFP solution as resolved',time:'3h ago'},
+  {dot:'c-warn',text:'<strong>T. Garcia</strong> updated MDaaS DIMM solution with new steps',time:'5h ago'},
+  {dot:'c-pass',text:'<strong>A. Johnson</strong> verified POT RK-1502 BMC firmware workaround',time:'Yesterday'},
+];
+
+// ── LOGIN ─────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim().toLowerCase();
+  const p = document.getElementById('login-pass').value;
+  if (USERS[u] && USERS[u].pass === p) {
+    currentUser = {...USERS[u], username: u};
+    launchApp();
+  } else {
+    const err = document.getElementById('login-error');
+    err.style.display = 'block';
+    document.getElementById('login-pass').value = '';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+function doSSOLogin() {
+  currentUser = {...USERS['jdoe'], username:'jdoe'};
+  launchApp();
+}
+function showToastEarly(msg) { alert(msg); }
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('login-user').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('login-pass').focus(); });
+});
+
+function launchApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  document.getElementById('user-av').textContent = currentUser.initials;
+  document.getElementById('dd-name').textContent = currentUser.name;
+  document.getElementById('dd-role').textContent = currentUser.role;
+  document.getElementById('dd-email').textContent = currentUser.email;
+  document.getElementById('greeting').textContent = currentUser.name.split(' ')[0];
+  renderRacks();
+  renderSolutions('sol-list', SOLUTIONS);
+  renderSolutions('sol-list-all', SOLUTIONS);
+  renderNews();
+  renderActivity();
+  buildUptimeBars();
+  buildTicker();
+  updateCounts();
+}
+
+function doLogout() {
+  currentUser = null;
+  closeMenu();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pass').value = '';
+}
+
+function toggleUserMenu() { document.getElementById('user-dd').classList.toggle('open'); }
+function closeMenu() { document.getElementById('user-dd').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.user-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeMenu();
+});
+
+// ── PAGES ─────────────────────────────────────────────
+function showPage(page) {
+  ['dashboard','news','solutions'].forEach(p => {
+    document.getElementById('pg-'+p).style.display = 'none';
+    const btn = document.getElementById('nav-'+p);
+    if(btn) btn.classList.remove('active');
+  });
+  document.getElementById('pg-'+page).style.display = 'block';
+  const btn = document.getElementById('nav-'+page);
+  if(btn) btn.classList.add('active');
+  if(page==='news') {
+    document.getElementById('notif-badge').style.display = 'none';
+    document.getElementById('news-cnt').style.display = 'none';
+  }
+}
+
+// ── SIDEBAR ───────────────────────────────────────────
+function toggleArea(id) {
+  document.getElementById('area-'+id).classList.toggle('open');
+  document.getElementById('ca-'+id).classList.toggle('open');
+}
+function toggleRack(id) {
+  document.getElementById('rack-'+id).classList.toggle('open');
+  document.getElementById('cr-'+id).classList.toggle('open');
+}
+
+// ── TICKER ────────────────────────────────────────────
+function buildTicker() {
+  const items = [
+    {dot:'c-fail',text:'MDaaS backend API DOWN — 10.44.2.15:8443 unreachable'},
+    {dot:'c-warn',text:'MFG Test Fabric elevated latency · Eth2/24 monitoring'},
+    {dot:'c-info',text:'DB maintenance tonight 02:00–04:00 · read-only window'},
+    {dot:'c-teal',text:'New solution: NIC PCIe Gen Lock fix · RK-1506 / 9U'},
+    {dot:'c-pass',text:'POT DNS resolved · all nodes registering normally'},
+    {dot:'c-teal',text:'MDaaS DIMM B2 reseat procedure verified by 3 engineers'},
+    {dot:'c-warn',text:'BSL RK-1521 · 7U fabric packet loss — SFP cleaning required'},
+  ];
+  const double = [...items,...items];
+  document.getElementById('ticker').innerHTML = double.map(i =>
+    `<span class="ticker-item"><span class="ticker-dot ${i.dot}"></span>${i.text}</span><span class="ticker-sep">·</span>`
+  ).join('');
+}
+
+// ── RACKS ─────────────────────────────────────────────
+function renderRacks() {
+  const grid = document.getElementById('racks-grid');
+  const list = rackFilter==='all' ? RACKS : RACKS.filter(r=>r.area===rackFilter);
+  const areaColors = {POT:'var(--accent)',MFG:'var(--teal)',MDaaS:'var(--mag)',BSL:'var(--orange)'};
+  grid.innerHTML = list.map(r => {
+    const [pass,total] = r.slots.split('/').map(Number);
+    const pct = Math.round(pass/total*100);
+    const barColor = pct>90?'var(--pass)':pct>60?'var(--warn)':'var(--danger)';
+    const dotCls = pct>90?'c-pass':pct>60?'c-warn':'c-fail';
+    const ac = areaColors[r.area];
+    const bladeHTML = r.blades.map(b => {
+      const bp = Math.round(b.pass/b.total*100);
+      const bc = b.fail?'var(--danger)':b.warn?'var(--warn)':'var(--pass)';
+      return `<div class="blade-row"><span class="blade-slot">${b.u}</span>
+        <div class="bbar-wrap"><div class="bbar-fill" style="width:${Math.max(6,bp)}%;background:${bc};">${bp}%</div></div>
+        <span class="blade-cnt">${b.pass}/${b.total}</span></div>`;
+    }).join('');
+    return `<div class="rack-card">
+      <div class="rk-hdr">
+        <div class="rk-indicator ${dotCls}"></div>
+        <div><div class="rk-id">${r.id}</div><div class="rk-serial">${r.serial}</div></div>
+        <div class="rk-meta">${r.slots}${r.warn?'<span class="rk-warn"> ⚠</span>':''}</div>
+        <div style="margin-left:8px;font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:20px;background:${ac}22;color:${ac}">${r.area}</div>
+      </div>
+      <div class="rk-prog-lbl">${pct}% passing · ${pass}/${total} tests</div>
+      <div class="rk-prog-bar"><div class="rk-prog-fill" style="width:${pct}%;background:${barColor};"></div></div>
+      <div class="blade-rows">${bladeHTML}</div>
+    </div>`;
+  }).join('');
+}
+
+function setRackFilter(btn, val) {
+  btn.closest('.filter-row').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  rackFilter = val;
+  renderRacks();
+}
+
+// ── SOLUTIONS ─────────────────────────────────────────
+function renderSolutions(containerId, data) {
+  const list = document.getElementById(containerId);
+  if(!list) return;
+  const sevCls = {critical:'sev-crit',warning:'sev-warn',info:'sev-info',resolved:'sev-ok'};
+  const sevIco = {critical:'🔴',warning:'🟡',info:'🔵',resolved:'🟢'};
+  const sevBg  = {critical:'var(--danger-d)',warning:'var(--warn-d)',info:'var(--accent-d)',resolved:'var(--pass-d)'};
+  const stCls  = {resolved:'sb-ok',pending:'sb-pend',critical:'sb-crit'};
+  if (!data.length) { list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-family:var(--fm);font-size:13px;">No solutions match this filter.</div>'; return; }
+  list.innerHTML = data.map(s => `
+    <div class="sol-card ${sevCls[s.sev]||'sev-info'}" id="sol-${s.id}">
+      <div class="sol-hdr" onclick="toggleSol(${s.id})">
+        <div class="sol-ico" style="background:${sevBg[s.sev]||sevBg.info}">${sevIco[s.sev]||'🔵'}</div>
+        <div class="sol-ttl-blk">
+          <div class="sol-ttl">${s.title}</div>
+          <div class="sol-meta">
+            <span class="stag stag-area">${s.area}</span>
+            <span class="stag stag-rack">${s.rack}</span>
+            <span class="stag stag-blade">${s.blade}</span>
+            <span class="stag stag-test">${s.test}</span>
+          </div>
+        </div>
+        <div class="sol-date">${s.date}</div>
+        <span class="sbadge ${stCls[s.status]||'sb-pend'}">${s.status.toUpperCase()}</span>
+      </div>
+      <div class="sol-body" id="sbody-${s.id}">
+        <div class="sol-slbl">Error / Symptom</div>
+        <div class="sol-err-box">${s.error}</div>
+        <div class="sol-slbl">Solution</div>
+        <div class="sol-fix-box" style="white-space:pre-line;">${s.fix}</div>
+        <div><span class="sol-teams-link">💬 View TEAMS Thread →</span></div>
+        <div class="sol-footer">
+          <div class="auth-chip"><div class="auth-av">${s.author.split(' ').map(w=>w[0]).join('')}</div>Logged by ${s.author}</div>
+          <button class="like-btn" id="like-${s.id}" onclick="toggleLike(${s.id});event.stopPropagation()">👍 ${s.likes}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleSol(id) { document.getElementById('sbody-'+id).classList.toggle('open'); }
+function toggleLike(id) {
+  const sol = SOLUTIONS.find(s=>s.id===id);
+  if(!sol) return;
+  const btn = document.getElementById('like-'+id);
+  if(btn.classList.contains('liked')){sol.likes--;btn.classList.remove('liked');}
+  else{sol.likes++;btn.classList.add('liked');}
+  btn.innerHTML = '👍 '+sol.likes;
+}
+function setSolFilter(btn, val) {
+  btn.closest('.filter-row').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const data = val==='all' ? SOLUTIONS : SOLUTIONS.filter(s=>val==='critical'?s.sev==='critical':s.status===val);
+  renderSolutions('sol-list', data);
+}
+
+// ── NEWS ──────────────────────────────────────────────
+function renderNews(filter='all') {
+  const feed = document.getElementById('news-feed');
+  const typeLabel = {outage:'OUTAGE',degraded:'DEGRADED','new-sol':'NEW SOLUTION',maintenance:'MAINTENANCE',resolved:'RESOLVED'};
+  const typeColor = {outage:'var(--danger)',degraded:'var(--warn)','new-sol':'var(--teal)',maintenance:'var(--accent)',resolved:'var(--pass)'};
+  const typeBg    = {outage:'var(--danger-d)',degraded:'var(--warn-d)','new-sol':'var(--teal-d)',maintenance:'var(--accent-d)',resolved:'var(--pass-d)'};
+  const typeIco   = {outage:'🔴',degraded:'🟡','new-sol':'🟢',maintenance:'🔵',resolved:'✅'};
+  const stColor   = {Investigating:'var(--danger)',Monitoring:'var(--warn)',Resolved:'var(--pass)',Scheduled:'var(--accent)',Verified:'var(--teal)',Posted:'var(--mag)'};
+  const stBg      = {Investigating:'var(--danger-d)',Monitoring:'var(--warn-d)',Resolved:'var(--pass-d)',Scheduled:'var(--accent-d)',Verified:'var(--teal-d)',Posted:'var(--mag-d)'};
+  const data = filter==='all' ? NEWS : NEWS.filter(n=>n.type===filter);
+  if(!data.length){feed.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-family:var(--fm);">No items match this filter.</div>';return;}
+  feed.innerHTML = data.map(n => `
+    <div class="news-card ${n.type}">
+      <div class="nc-hdr">
+        <div class="nc-ico" style="background:${typeBg[n.type]}">${typeIco[n.type]}</div>
+        <div class="nc-blk">
+          <div class="nc-title">${n.title}</div>
+          <div class="nc-meta">
+            <span class="nc-tag" style="background:${typeBg[n.type]};color:${typeColor[n.type]}">${typeLabel[n.type]}</span>
+            <span class="nc-tag" style="background:var(--bg4);color:var(--text3);border:1px solid var(--border)">${n.area}</span>
+          </div>
+        </div>
+        <div class="nc-time">${n.time}</div>
+      </div>
+      <div class="nc-desc">${n.desc}</div>
+      <div class="nc-footer">
+        <span class="nc-reporter">👤 ${n.reporter}</span>
+        <span class="nc-status" style="background:${stBg[n.status]||'var(--bg4)'};color:${stColor[n.status]||'var(--text3)'}">${n.status}</span>
+      </div>
+    </div>`).join('');
+}
+function setNewsFilter(btn, filter) {
+  btn.closest('.filter-row').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNews(filter);
+}
+
+function renderActivity() {
+  document.getElementById('activity-list').innerHTML = ACTIVITY.map(a => `
+    <div class="act-item">
+      <div class="act-dot ${a.dot}"></div>
+      <div class="act-text">${a.text}</div>
+      <div class="act-time">${a.time}</div>
+    </div>`).join('');
+}
+
+function buildUptimeBars() {
+  const c = document.getElementById('uptime-bars');
+  c.innerHTML = '';
+  for(let i=0;i<30;i++){
+    const ok = Math.random()>.04;
+    const s = document.createElement('div');
+    s.className='uptime-seg';
+    s.style.background = ok?'var(--pass)':(Math.random()>.5?'var(--warn)':'var(--danger)');
+    s.style.opacity='.8';
+    s.title = `Day ${30-i}: ${ok?'Operational':'Incident'}`;
+    c.appendChild(s);
+  }
+}
+
+function updateCounts() {
+  document.getElementById('sol-cnt').textContent = SOLUTIONS.length;
+  document.getElementById('sol-stat').textContent = SOLUTIONS.length;
+  document.getElementById('sol-badge-lbl').textContent = SOLUTIONS.length+' total';
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openAddModal() { document.getElementById('add-modal').classList.add('open'); }
+function openNewsModal() { document.getElementById('news-modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll && document.addEventListener('click', e => {
+  ['add-modal','news-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el && e.target === el) closeModal(id);
+  });
+});
+
+function setSev(btn, sev) {
+  document.querySelectorAll('.sev-opt').forEach(b => b.className='sev-opt');
+  btn.classList.add('sel-'+sev);
+  selectedSev = sev;
+}
+
+function submitSolution() {
+  const area = document.getElementById('m-area').value;
+  const rack = document.getElementById('m-rack').value;
+  const error = document.getElementById('m-error').value.trim();
+  const fix = document.getElementById('m-solution').value.trim();
+  if(!area||!rack||!error||!fix){ showToast('Please fill in Area, Rack, Error, and Solution.','var(--warn)','⚠'); return; }
+  const sevMap = {crit:'critical',warn:'warning',info:'info',ok:'resolved'};
+  const slot = document.getElementById('m-slot').value||'Unknown';
+  const test = document.getElementById('m-test').value||'UNKNOWN';
+  const author = document.getElementById('m-author').value || currentUser?.name || 'Unknown';
+  const newSol = {
+    id:SOLUTIONS.length+1, title:test!=='UNKNOWN'?test:`Error on ${rack} · ${slot}`,
+    area,rack,blade:slot,test,sev:sevMap[selectedSev]||'warning',
+    status:selectedSev==='ok'?'resolved':'pending',
+    error,fix,link:'#',author,date:new Date().toISOString().split('T')[0],likes:0
+  };
+  SOLUTIONS.unshift(newSol);
+  ACTIVITY.unshift({dot:'c-teal',text:`<strong>${author}</strong> logged solution for ${rack} · ${slot}`,time:'Just now'});
+  renderSolutions('sol-list', SOLUTIONS);
+  renderSolutions('sol-list-all', SOLUTIONS);
+  renderActivity();
+  updateCounts();
+  closeModal('add-modal');
+  showToast('Solution saved to knowledge base!');
+  ['m-area','m-rack','m-comp','m-slot','m-test','m-error','m-solution','m-link','m-author'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.querySelectorAll('.sev-opt').forEach(b=>b.className='sev-opt');
+  document.getElementById('sev-def').classList.add('sel-warn');
+  selectedSev='warn';
+}
+
+function submitNews() {
+  const type = document.getElementById('n-type').value;
+  const area = document.getElementById('n-area').value;
+  const title = document.getElementById('n-title').value.trim();
+  const desc = document.getElementById('n-desc').value.trim();
+  const reporter = document.getElementById('n-reporter').value.trim() || currentUser?.name || 'Anonymous';
+  if(!title||!desc){ showToast('Please fill in Headline and Details.','var(--warn)','⚠'); return; }
+  NEWS.unshift({id:NEWS.length+1,type,area,title,desc,reporter,time:'Just now',status:'Posted'});
+  ACTIVITY.unshift({dot:'c-info',text:`<strong>${reporter}</strong> posted: ${title.slice(0,55)}…`,time:'Just now'});
+  renderNews(); renderActivity();
+  closeModal('news-modal');
+  showToast('Update posted to News Feed!');
+  ['n-title','n-desc','n-reporter'].forEach(id=>{document.getElementById(id).value='';});
+}
+
+// ── SEARCH ────────────────────────────────────────────
+function filterSearch(q) {
+  q = q.toLowerCase();
+  const data = q ? SOLUTIONS.filter(s =>
+    [s.title,s.area,s.rack,s.blade,s.test,s.error,s.fix,s.author].some(v=>v.toLowerCase().includes(q))
+  ) : SOLUTIONS;
+  renderSolutions('sol-list', data);
+  renderSolutions('sol-list-all', data);
+}
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg, color, ico) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-ico').textContent = ico||'✓';
+  t.style.borderColor = color||'var(--pass)';
+  document.getElementById('toast-ico').style.color = color||'var(--pass)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
